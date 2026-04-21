@@ -90,7 +90,7 @@ class ACMOJClient:
             self._save_submission_id(result['id'])
 
         return result
-    def submit_code(self, problem_id: int, language: str, code_text: str) -> Optional[dict]:
+    def submit_code(self, problem_id: int, language: str, code_text: str) -> Optional[Dict]:
         """Submit raw source code text to ACMOJ for a given problem.
         language examples: 'cpp', 'c', 'python'.
         """
