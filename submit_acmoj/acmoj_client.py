@@ -21,7 +21,6 @@ Usage Examples:
 
 import requests
 import json
-import time
 import argparse
 import os
 from typing import Dict, Any, Optional
@@ -38,16 +37,17 @@ class ACMOJClient:
         }
 
         self.submission_log_file = '/workspace/submission_ids.log'
-        
 
-    def _make_request(self, method: str, endpoint: str, data: Dict[str, Any] = None, 
-                     params: Dict[str, Any] = None) -> Optional[Dict]:
+    def _make_request(self, method: str, endpoint: str, data: Dict[str, Any] = None,
+                      params: Dict[str, Any] = None) -> Optional[Dict]:
         url = f"{self.api_base}{endpoint}"
         try:
             if method.upper() == "GET":
-                response = requests.get(url, headers=self.headers, params=params, timeout=10, proxies={"https": None, "http": None})
+                response = requests.get(url, headers=self.headers, params=params, timeout=10,
+                                        proxies={"https": None, "http": None})
             elif method.upper() == "POST":
-                response = requests.post(url, headers=self.headers, data=data, timeout=10, proxies={"https": None, "http": None})
+                response = requests.post(url, headers=self.headers, data=data, timeout=10,
+                                         proxies={"https": None, "http": None})
             else:
                 print(f"Unsupported HTTP method: {method}")
                 return None
@@ -56,7 +56,7 @@ class ACMOJClient:
                 return {"status": "success", "message": "Operation successful"}
 
             response.raise_for_status()
-            
+
             if response.content:
                 return response.json()
             else:
@@ -64,8 +64,10 @@ class ACMOJClient:
 
         except requests.exceptions.RequestException as e:
             print(f"API Request failed: {e}")
-            if 'response' in locals() and response:
+            try:
                 print(f"Response text: {response.text}")
+            except Exception:
+                pass
             return None
 
     def _save_submission_id(self, submission_id):
@@ -75,10 +77,8 @@ class ACMOJClient:
                 "timestamp": timestamp,
                 "submission_id": submission_id
             }
-            
             with open(self.submission_log_file, 'a') as f:
                 f.write(json.dumps(log_entry) + '\n')
-            
             print(f"✅ Submission ID {submission_id} saved to {self.submission_log_file}")
         except Exception as e:
             print(f"⚠️ Warning: Failed to save submission ID: {e}")
@@ -88,18 +88,17 @@ class ACMOJClient:
         result = self._make_request("POST", f"/problem/{problem_id}/submit", data=data)
         if result and 'id' in result:
             self._save_submission_id(result['id'])
-
         return result
+
     def submit_code(self, problem_id: int, language: str, code_text: str) -> Optional[Dict]:
         """Submit raw source code text to ACMOJ for a given problem.
         language examples: 'cpp', 'c', 'python'.
         """
-        data = {language: language, code: code_text}
-        result = self._make_request(POST, f/problem/{problem_id}/submit, data=data)
+        data = {"language": language, "code": code_text}
+        result = self._make_request("POST", f"/problem/{problem_id}/submit", data=data)
         if result and 'id' in result:
             self._save_submission_id(result['id'])
         return result
-
 
     def get_submission_detail(self, submission_id: int) -> Optional[Dict]:
         return self._make_request("GET", f"/submission/{submission_id}")
@@ -110,9 +109,9 @@ class ACMOJClient:
 
 def main():
     parser = argparse.ArgumentParser(description="ACMOJ API Command Line Client")
-    parser.add_argument("--token", help="ACMOJ Access Token", 
-                       default=os.environ.get("ACMOJ_TOKEN"))
-    
+    parser.add_argument("--token", help="ACMOJ Access Token",
+                        default=os.environ.get("ACMOJ_TOKEN"))
+
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     # Submit C++ source file
